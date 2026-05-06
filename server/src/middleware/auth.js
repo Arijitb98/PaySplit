@@ -2,6 +2,7 @@ const jwtUtils = require("../utils/jwt");
 const User = require("../models/User");
 
 async function authMiddleware(req, res, next) {
+  const isProd = process.env.NODE_ENV === "production";
   const auth = req.headers.authorization;
   if (!auth)
     return res.status(401).json({ error: "Authorization header missing" });
@@ -15,9 +16,9 @@ async function authMiddleware(req, res, next) {
     req.user = user;
     next();
   } catch (err) {
-    return res
-      .status(401)
-      .json({ error: "Invalid token", details: err.message });
+    const payload = { error: "Invalid token" };
+    if (!isProd) payload.details = err.message;
+    return res.status(401).json(payload);
   }
 }
 

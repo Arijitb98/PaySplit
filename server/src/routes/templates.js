@@ -2,6 +2,7 @@
 const express = require("express");
 const router = express.Router();
 const Template = require("../models/Template");
+const isProd = process.env.NODE_ENV === "production";
 
 // Create a new template
 router.post("/", async (req, res) => {
@@ -21,7 +22,8 @@ router.post("/", async (req, res) => {
       upiId: template.vpa 
     });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -33,7 +35,8 @@ router.get("/", async (req, res) => {
     const mapped = templates.map(t => ({ ...t, upiId: t.vpa }));
     res.json(mapped);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -44,7 +47,8 @@ router.get("/:id", async (req, res) => {
     if (!template) return res.status(404).json({ error: "Template not found" });
     res.json({ ...template, upiId: template.vpa });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -60,7 +64,8 @@ router.put("/:id", async (req, res) => {
     if (!template) return res.status(404).json({ error: "Template not found" });
     res.json({ ...template, upiId: template.vpa });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -71,7 +76,8 @@ router.delete("/:id", async (req, res) => {
     if (!template) return res.status(404).json({ error: "Template not found" });
     res.json({ message: "Template deleted successfully" });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 

@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const QRCode = require("qrcode");
 const { buildUpiLink } = require("../helper/upi");
+const isProd = process.env.NODE_ENV === "production";
 
 // Generate UPI QR code
 router.post("/", async (req, res) => {
@@ -23,7 +24,8 @@ router.post("/", async (req, res) => {
     });
     res.json({ qrCode: qrCodeDataURL, upiLink });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 

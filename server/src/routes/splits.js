@@ -3,6 +3,7 @@ const express = require("express");
 const router = express.Router();
 const SplitGroup = require("../models/SplitGroup");
 const SplitItem = require("../models/SplitItem");
+const isProd = process.env.NODE_ENV === "production";
 
 // Create a new split group with participants
 router.post("/", async (req, res) => {
@@ -53,7 +54,8 @@ router.post("/", async (req, res) => {
 
     return res.status(201).json({ ...splitGroup.toObject(), participants: splitItems, members: computedMembers });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -82,7 +84,8 @@ router.get("/", async (req, res) => {
     );
     res.json(result);
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -106,7 +109,8 @@ router.get("/:id", async (req, res) => {
 
     return res.json({ ...group, participants, members: computedMembers });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -171,7 +175,8 @@ router.put("/:id", async (req, res) => {
 
     return res.json({ ...splitGroup.toObject(), participants: updatedParticipants, members: computedMembers });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
@@ -184,7 +189,8 @@ router.delete("/:id", async (req, res) => {
     await SplitItem.deleteMany({ splitGroupId: req.params.id });
     res.json({ message: "Split group and participants deleted successfully" });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    console.error(err);
+    res.status(500).json({ error: isProd ? "server error" : err.message });
   }
 });
 
